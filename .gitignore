@@ -1,0 +1,27 @@
+# 🔹 Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 🔹 Virtual Environment
+.venv/
+
+# 🔹 Model weights & training outputs
+runs/
+*.pt
+
+# 🔹 Datasets
+dataset/
+
+# 🔹 Media files (videos & images)
+*.mp4
+*.jpg
+*.png
+
+# 🔹 Database & logs
+*.db
+*.csv
+
+# 🔹 OS files
+.DS_Store
+Thumbs.db
