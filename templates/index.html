@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ANPR Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        .upload-box {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        input[type="file"] {
+            margin: 10px 0;
+        }
+
+        button {
+            background: #38bdf8;
+            border: none;
+            padding: 10px 20px;
+            color: black;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1e293b;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #334155;
+        }
+
+        tr:nth-child(even) {
+            background: #0f172a;
+        }
+
+        tr:hover {
+            background: #1d4ed8;
+        }
+
+        .badge {
+            background: #22c55e;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: black;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .flash {
+            display: inline-block;
+            margin: 5px 0;
+            padding: 12px 18px;
+            border-radius: 10px;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        .flash.success {
+            background: #22c55e;
+        }
+
+        .flash.error {
+            background: #f97316;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚗 ANPR Dashboard</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Upload Section -->
+    <div class="upload-box">
+        <h2>Upload Traffic Video</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="video" required>
+            <br>
+            <button type="submit">Upload & Process</button>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <h2>Detected Vehicles</h2>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Plate</th>
+            <th>Time</th>
+            <th>Confidence</th>
+        </tr>
+
+        {% for row in data %}
+        <tr>
+            <td>{{ row[0] }}</td>
+            <td><strong>{{ row[1] }}</strong></td>
+            <td>{{ row[2] }}</td>
+            <td><span class="badge">{{ row[3] }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+</body>
+</html>

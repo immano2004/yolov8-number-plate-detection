@@ -1,5 +1,7 @@
 import cv2
 import time
+import os
+
 from backend.detector import detect_plate
 from backend.ocr import read_plate
 from backend.validator import validate_plate
@@ -8,16 +10,20 @@ from backend.db import init_db, insert_plate
 # 🔹 Initialize database
 init_db()
 
+# 🔹 Create folder for saving plate images
+os.makedirs("plates", exist_ok=True)
+
 # 🔹 Memory for duplicate control
 last_seen = {}
-saved_plates = set()   # prevents immediate duplicate spam
+saved_plates = set()
+
 
 def should_save(plate):
     now = time.time()
 
-    # 🔸 If seen recently → skip
+    # Skip if seen recently (cooldown)
     if plate in last_seen:
-        if now - last_seen[plate] < 20:  # 20 sec cooldown (adjust if needed)
+        if now - last_seen[plate] < 20:  # 20 sec cooldown
             return False
 
     last_seen[plate] = now
@@ -40,24 +46,40 @@ while True:
 
         if text and validate_plate(text):
 
-            # 🔹 Save logic (clean + controlled)
             if text not in saved_plates or should_save(text):
+                # 🔹 Save to DB
                 insert_plate(text, confidence=0.9)
                 saved_plates.add(text)
+
+                # 🔹 Save image (unique filename)
+                filename = f"plates/{text}_{int(time.time())}.jpg"
+                cv2.imwrite(filename, plate_img)
+
                 print(f"Saved: {text}")
 
-            # 🔹 Draw text
+            # 🔹 Draw plate text
             cv2.putText(
-                frame, text, (x1, y1 - 10),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2
+                frame,
+                text,
+                (x1, y1 - 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 0),
+                2
             )
 
         # 🔹 Draw bounding box
-        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.rectangle(
+            frame,
+            (x1, y1),
+            (x2, y2),
+            (0, 255, 0),
+            2
+        )
 
     cv2.imshow("ANPR Backend", frame)
 
-    if cv2.waitKey(1) == 27:
+    if cv2.waitKey(1) == 27:  # ESC key
         break
 
 cap.release()
