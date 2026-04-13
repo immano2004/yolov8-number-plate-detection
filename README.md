@@ -21,3 +21,21 @@ yolo detect predict model=runs/detect/baseline/weights/best.pt source=dataset/va
 
 ### Predict (Video)
 yolo detect predict model=runs/detect/baseline/weights/best.pt source=carvideo.mp4
+# 🚗 ANPR System (YOLOv8 + OCR)
+
+## Features
+- Number Plate Detection (YOLOv8)
+- OCR Recognition (EasyOCR)
+- Plate Validation
+- SQLite Database Storage
+- Duplicate Filtering Logic
+
+## Tech Stack
+- Python
+- OpenCV
+- YOLOv8
+- EasyOCR
+- SQLite
+
+## Run
+python main.py
