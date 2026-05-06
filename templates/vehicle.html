@@ -1,0 +1,10 @@
+<h2>🚗 Passed Vehicles</h2>
+
+{% for row in data %}
+<div>
+    <b>{{ row[1] }}</b><br>
+    <img src="{{ row[6] }}" width="300"><br>
+    {{ row[5] }}
+</div>
+<hr>
+{% endfor %}

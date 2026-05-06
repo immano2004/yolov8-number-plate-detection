@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADVC AI Dashboard</title>
+
+<style>
+:root {
+  --bg: #020617;
+  --panel: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.1);
+  --primary: #3b82f6;
+  --accent: #06b6d4;
+  --success: #22c55e;
+  --alert: #ef4444;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* 🔥 MOVING GRID BACKGROUND */
+body::before {
+  content: "";
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  background-image:
+    linear-gradient(rgba(0,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: moveGrid 25s linear infinite;
+  z-index: -1;
+}
+
+@keyframes moveGrid {
+  0% { transform: translate(0,0); }
+  100% { transform: translate(-50px,-50px); }
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.search-input {
+  width: 350px;
+  padding: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: white;
+}
+
+/* METRICS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+  padding: 30px 40px 0;
+}
+
+.metric-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.metric-value {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* MAIN */
+.dashboard-main {
+  display: grid;
+  grid-template-columns: 65% 35%;
+  gap: 25px;
+  padding: 30px 40px;
+}
+
+/* CAMERA */
+.camera-container {
+  background: black;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  box-shadow: 0 0 20px rgba(6,182,212,0.1);
+}
+
+.cam-overlay {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+}
+
+.rec {
+  color: red;
+}
+
+/* DETECTION BOX */
+.box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  width: 120px;
+  height: 60px;
+  top: 40%;
+  left: 45%;
+}
+
+.box span {
+  position: absolute;
+  top: -20px;
+  background: var(--accent);
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+/* TABLE */
+.table-container {
+  margin-top: 20px;
+  background: var(--panel);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  font-size: 13px;
+}
+
+td, th {
+  padding: 10px;
+}
+
+/* RIGHT PANEL */
+.panel {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+/* PROGRESS */
+.bar {
+  height: 6px;
+  background: #111;
+  border-radius: 5px;
+  margin-top: 5px;
+}
+
+.fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* VEHICLE IMAGE */
+.vehicle-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* PLATE PREVIEW */
+.plate-preview {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(0,0,0,0.7);
+  border: 1px solid var(--accent);
+  padding: 10px;
+  border-radius: 10px;
+  width: 180px;
+  backdrop-filter: blur(5px);
+}
+
+.plate-preview img {
+  width: 100%;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+
+.plate-text {
+  font-size: 14px;
+  font-weight: bold;
+  color: #00ffff;
+  text-align: center;
+}
+
+.confidence {
+  font-size: 11px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* ALERT */
+.alert {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--alert);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">ADVC <span>AI</span></div>
+  <input class="search-input" placeholder="Search vehicle...">
+  <div style="color: var(--success)">● Active</div>
+</header>
+
+<div class="metrics-grid">
+  <div class="metric-card"><div class="metric-label">Total Vehicles</div><div class="metric-value">12,842</div></div>
+  <div class="metric-card"><div class="metric-label">Alerts</div><div class="metric-value" style="color:red">03</div></div>
+  <div class="metric-card"><div class="metric-label">AI Accuracy</div><div class="metric-value">99%</div></div>
+  <div class="metric-card"><div class="metric-label">Speed</div><div class="metric-value">12ms</div></div>
+</div>
+
+<div class="dashboard-main">
+
+  <!-- LEFT -->
+  <div>
+    <div class="camera-container">
+      <div class="cam-overlay">
+        <div><span class="rec">●</span> CAM-01</div>
+        <div>1080p | 60FPS</div>
+      </div>
+
+      <!-- 🔴 FULL VEHICLE IMAGE -->
+      <img src="/static/vehicles/default.jpg" class="vehicle-img" alt="Vehicle Feed">
+
+      <!-- 🟢 NUMBER PLATE ZOOM -->
+      <div class="plate-preview">
+        <img src="/static/plates/default.jpg" alt="Plate">
+        <div class="plate-text" id="plateText">TN-07-BY-1234</div>
+        <div class="confidence" id="confidenceText">Confidence: 94%</div>
+      </div>
+
+      <!-- 🔵 DETECTION BOX -->
+      <div class="box">
+        <span id="boxText">TN-07-BY-1234</span>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <h4>📊 Latest Detections</h4>
+      <table>
+        <tr>
+          <th>Plate</th>
+          <th>Status</th>
+          <th>Confidence</th>
+          <th>Time</th>
+        </tr>
+        <tr>
+          <td>TN-07-BY-1234</td>
+          <td style="color:lime">✓ Normal</td>
+          <td>94%</td>
+          <td id="detectionTime">03:24 PM</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+    <div class="panel">
+      <h4>System Health</h4>
+      CPU 42%
+      <div class="bar"><div class="fill" style="width:42%"></div></div>
+    </div>
+
+    <div class="panel alert" id="alertBox" style="display:none;">
+      🚨 <strong>STOLEN VEHICLE DETECTED!</strong>
+      <div style="font-size: 12px; margin-top: 8px;" id="alertDetails">Plate: TN-07-BY-1234</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 🚨 STOLEN VEHICLE LIST (from Flask BLACKLIST)
+const stolenList = ["MH12DM1662", "TN09AB1234"];
+
+// 🔍 UPDATE DASHBOARD WITH LATEST DETECTION
+function updateDashboard() {
+    fetch('/api/latest-detection')
+        .then(r => r.json())
+        .then(data => {
+            if(data.error) return;
+            
+            // Update plate text
+            document.getElementById("plateText").innerText = data.plate;
+            document.getElementById("boxText").innerText = data.plate;
+            
+            // Update confidence
+            let conf = Math.round(data.confidence * 100);
+            document.getElementById("confidenceText").innerText = "Confidence: " + conf + "%";
+            
+            // Update images
+            if(data.vehicle_image && data.vehicle_image !== "None") {
+                document.querySelector('.vehicle-img').src = "/static/vehicles/" + data.vehicle_image;
+            }
+            if(data.plate_image && data.plate_image !== "None") {
+                document.querySelector('.plate-preview img').src = "/static/plates/" + data.plate_image;
+            }
+            
+            // Check alert
+            checkAlert(data.plate);
+        })
+        .catch(e => console.log("API Error:", e));
+}
+
+// 🔍 SMART ALERT SYSTEM
+function checkAlert(plate) {
+    let alertBox = document.getElementById("alertBox");
+    let cleanPlate = plate.replace(/\s+/g, "").toUpperCase();
+    
+    if(stolenList.includes(cleanPlate)) {
+        alertBox.style.display = "block";
+        document.getElementById("alertDetails").innerText = "🚨 WARNING: " + plate + " is in stolen list!";
+    } else {
+        alertBox.style.display = "none";
+    }
+}
+
+// ⏰ UPDATE TIME
+function updateTime() {
+    let now = new Date();
+    let time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById("detectionTime").innerText = time;
+}
+
+// 🔄 AUTO REFRESH (every 5 seconds)
+setInterval(() => {
+    updateTime();
+    updateDashboard();
+}, 5000);
+
+// Initial update
+updateDashboard();
+updateTime();
+</script>
+
+</body>
+</html>
