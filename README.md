@@ -36,6 +36,13 @@ yolo detect predict model=runs/detect/baseline/weights/best.pt source=carvideo.m
 - YOLOv8
 - EasyOCR
 - SQLite
+## Features
+- Real-time vehicle detection
+- Number plate extraction
+- OCR support
+- Dashboard monitoring
+- Hyperparameter tuning
+- CSV database logging
 
 ## Run
 python main.py
